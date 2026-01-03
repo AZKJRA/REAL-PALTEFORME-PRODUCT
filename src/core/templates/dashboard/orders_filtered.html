@@ -1,0 +1,12 @@
+{% extends "base_dashboard.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-filter-circle me-2"></i>{{ title }}</h4>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-dark" href="javascript:history.back()"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    <a class="btn btn-dark" href="{% url 'orders_all' %}"><i class="bi bi-receipt-cutoff me-1"></i>Toutes</a>
+  </div>
+</div>
+
+{% include "dashboard/as.html" with orders=orders only %}
+{% endblock %}

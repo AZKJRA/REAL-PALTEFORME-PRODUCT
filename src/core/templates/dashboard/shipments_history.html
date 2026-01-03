@@ -1,0 +1,64 @@
+{% extends "base_dashboard.html" %}
+{% load core_extras %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-clock-history me-2"></i>Historique expéditions</h4>
+  <a class="btn btn-outline-dark" href="javascript:history.back()"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-md-6">
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body">
+        <div class="text-muted small">Ventes (mois)</div>
+        <div class="display-6 fw-bold text-success">{{ total_sales_month }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body">
+        <div class="text-muted small">Annulations</div>
+        <div class="display-6 fw-bold text-danger">{{ total_cancellations }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>Produit</th>
+              <th>ID</th>
+              <th>Prix achat</th>
+              <th>Ventes/jour</th>
+              <th>Ventes/mois</th>
+              <th>Prix vente</th>
+              <th>Annulations</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+            <tr>
+              <td class="fw-semibold">{{ r.product.product_name }}</td>
+              <td><span class="badge bg-dark">{{ r.product.id }}</span></td>
+              <td class="text-muted small">{{ r.buy_price|cfa }}</td>
+              <td><span class="badge bg-info text-dark">{{ r.sales_day }}</span></td>
+              <td><span class="badge bg-success">{{ r.sales_month }}</span></td>
+              <td class="fw-bold text-primary">{{ r.sale_price|cfa }}</td>
+              <td><span class="badge bg-danger">{{ r.cancellations }}</span></td>
+              <td class="text-muted small">{{ r.created_at|date:"d/m/Y H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="text-muted">Aucune donnée.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

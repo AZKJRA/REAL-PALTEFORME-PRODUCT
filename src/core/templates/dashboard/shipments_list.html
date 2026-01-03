@@ -1,0 +1,65 @@
+{% extends "base_dashboard.html" %}
+{% load core_extras %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-box2-heart me-2"></i>Colis en expéditions</h4>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-dark" href="javascript:history.back()"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    <a class="btn btn-info" href="{% url 'shipment_create' %}"><i class="bi bi-plus-circle me-1"></i>Ajouter</a>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+  <div class="card-body table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 90px;">Produit</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 105px;">Produit_ID</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 105px;">Vendeur</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 105px;">Qté</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 105px;">Poids</th>
+          <th class="text-end" style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 145px;">Transport/kg</th>
+          <th class="text-end" style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 145px;">Total à payer</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 105px;">Statut</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 135px;">Date</th>
+          <th class="text-end" style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 125px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in shipments %}
+        <tr>
+          <td class="fw-semibold" style="text-align: center; border-right: .4px solid gray;">{{ s.product_name }}</span></td>
+          <td class="text-muted small"  style="text-align: center; border-right: .4px solid gray; background-color: whitesmoke; color: darkblue;"><span class="badge bg-dark">ID {{ s.product_id }}</td>
+          <td class="text-muted small"  style="text-align: center; border-right: .4px solid gray; background-color: whitesmoke; color: darkblue;">{{ s.vendor.username|default:"-" }}</td>
+          <td style="text-align: center; border-right: .4px solid gray;"><span class="badge bg-secondary">{{ s.qty }}</span></td>
+          <td class="text-muted small" style="text-align: center; border-right: .4px solid gray;">{{ s.weight_kg }} kg</td>
+          <td class="text-end text-muted small" style="text-align: center; border-right: .4px solid gray;">{{ s.transport_price_per_kg|cfa }}</td>
+          <td class="text-end fw-bold text-info" style="text-align: center; border-right: .4px solid gray;">{{ s.total_to_pay|cfa }}</td>
+          <td style="text-align: center; border-right: .4px solid gray;">
+            {% if s.is_canceled %}
+              <span class="badge bg-danger">Annulé</span>
+            {% elif s.is_received %}
+              <span class="badge bg-success">Reçu</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Non reçu</span>
+            {% endif %}
+          </td>
+          <td class="text-muted small" style="text-align: center; border-right: .4px solid gray;">{{ s.created_at|date:"d/m/Y H:i" }}</td>
+          <td class="text-end" style="text-align: center; border-right: .4px solid gray;">
+            <a class="btn btn-sm btn-warning" href="{% url 'shipment_update' s.id %}"><i class="bi bi-pencil"></i></a>
+            <a class="btn btn-sm btn-success" href="{% url 'shipment_toggle_received' s.id %}">
+              <i class="bi bi-check2-circle"></i>
+            </a>
+            <form method="post" action="{% url 'shipment_delete' s.id %}" class="d-inline">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-danger" onclick="return confirm('Annuler ce colis ?')"><i class="bi bi-x-circle"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
