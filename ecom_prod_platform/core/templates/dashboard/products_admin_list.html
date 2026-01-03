@@ -1,0 +1,70 @@
+{% extends "base_dashboard.html" %}
+{% load core_extras %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-box-seam me-2"></i>Produits ajoutés (Managers)</h4>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-dark" href="javascript:history.back()"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+    <a class="btn btn-primary" href="{% url 'product_create' %}">
+      <i class="bi bi-plus-circle me-1"></i>Ajouter
+    </a>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+  <div class="card-body table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Image</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Nom</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">ID</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Stock</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Admin</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Vendeur</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Prix_vente</th>
+          <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td style="width:70px; text-align: center; border-right: .4px solid gray;">
+            {% if p.main_image %}<img src="{{ p.main_image.url }}" class="rounded-3 border" style="width:60px;height:45px;object-fit:cover;">
+            {% else %}<span class="badge bg-secondary"><i class="bi bi-image"></i></span>{% endif %}
+          </td>
+          <td style="text-align: center; border-right: .4px solid gray;">{{ p.name }}</td>
+          <td style="text-align: center; border-right: .4px solid gray;"><span class="badge bg-dark" style="text-align: center;">#{{ p.get_product_id }}</span></td>
+          <td style="text-align: center; border-right: .4px solid gray;"><span class="badge bg-info text-dark" style="text-align: center;">{{ p.stock_qty }}</span></td>
+          <td style="text-align: center; background-color: lightgoldenrodyellow; color: blue; border-right: .4px solid gray;">{{ p.created_by.username|default:"-" }}</td>
+          <td style="text-align: center; border-right: .4px solid gray; color: green; font-weight: 800;">{{ p.get_vendor_name|default:"-" }}</td>
+          <td style="text-align: center; border-right: .4px solid gray; color: orange; font-weight: 800;">{{ p.price|default:"-" }} F CFA</td>
+          <td style="text-align: center; justify-content: space-evenly; border-right: .4px solid gray;">
+            <a class="btn btn-sm btn-warning" href="{% url 'product_update' p.id %}">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <form method="post" action="{% url 'product_delete' p.id %}" class="d-inline">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-danger" onclick="return confirm('Supprimer ?')"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="d-flex justify-content-center">
+      <ul class="pagination">
+        {% if products.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}">Précédent</a></li>
+        {% endif %}
+        <li class="page-item active"><span class="page-link">{{ products.number }}/{{ products.paginator.num_pages }}</span></li>
+        {% if products.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}">Suivant</a></li>
+        {% endif %}
+      </ul>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

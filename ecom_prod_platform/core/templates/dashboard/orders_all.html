@@ -1,0 +1,166 @@
+{% extends "base_dashboard.html" %}
+{% load core_extras %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-receipt-cutoff me-2"></i>Toutes les commandes</h4>
+  <a class="btn btn-outline-dark" href="javascript:history.back()"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-3">
+  <div class="card-body">
+    <form class="row g-2" method="get">
+      <div class="col-12 col-md-5">
+        <input class="form-control" name="q" placeholder="Rechercher (produit, ID, client, téléphone...)" value="{{ q }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <input type="date" class="form-control" name="date_from" value="{{ request.GET.date_from }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <input type="date" class="form-control" name="date_to" value="{{ request.GET.date_to }}">
+      </div>
+      <div class="col-12 col-md-1 d-grid">
+        <button class="btn btn-dark"><i class="bi bi-search"></i></button>
+      </div>
+      <div class="col-12 d-flex flex-wrap gap-2 mt-1">
+        <a class="btn btn-sm btn-warning" href="{% url 'orders_filtered' 'pending' %}"><i class="bi bi-hourglass-split me-1"></i>En attente</a>
+        <a class="btn btn-sm btn-primary" href="{% url 'orders_filtered' 'confirmed' %}"><i class="bi bi-check-circle me-1"></i>Confirmées</a>
+        <a class="btn btn-sm btn-success" href="{% url 'orders_filtered' 'validated' %}"><i class="bi bi-shield-check me-1"></i>Validées</a>
+        <a class="btn btn-sm btn-success" href="{% url 'orders_filtered' 'delivered' %}"><i class="bi bi-truck me-1"></i>Livrées</a>
+        <a class="btn btn-sm btn-danger" href="{% url 'orders_filtered' 'canceled' %}"><i class="bi bi-x-circle me-1"></i>Annulées</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+  <div class="card-body table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+<th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Produit</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Nom</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; min-width: 250px; text-align: center;">Prix_unitaire</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Quantité</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; min-width: 250px; text-align: center;">Prix_total</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Commande_date</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Confirmation_date</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">CallCenter</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Nom_client</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Numéro_client</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Confirmation_status</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Validation_status</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Livraison_status</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Statut_annulation</th>
+              <th style="justify-content: center; text-align: center; border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold;">Actions_Orders_Edit</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td style="background-color: lightgrey; text-align: center; border-right: .4px solid white; color: darkblue; font-weight: 600;">
+            <div class="d-flex align-items-center gap-2">
+              {% if o.product.main_image %}
+                <img src="{{ o.product.main_image.url }}" class="rounded-3 border" style="width:56px;height:40px;object-fit:cover;">
+              {% else %}
+                <span class="badge bg-secondary"><i class="bi bi-image"></i></span>
+              {% endif %}
+            </div>
+          </td>
+          <td style="background-color: lightgrey; text-align: center; border-right: .4px solid white; color: darkblue; font-weight: 600;"><div class="fw-semibold">{{ o.product.name }}</div></td>
+          <td style="background-color: lightgrey; text-align: center; border-right: .4px solid white; color: darkblue; font-weight: 600;"><div class="fw-semibold">{{ o.product.price|cfa }}</div></td>
+          <td style="background-color: lightgrey; text-align: center; border-right: .4px solid white; color: darkblue; font-weight: 600;"><div class="fw-semibold">{{ o.qty }}</div></td>
+          <td style="background-color: lightgrey; text-align: center; border-right: .4px solid white; color: green; font-weight: 600;">{{ o.total_price|cfa }}</td>
+          <td style="background-color: lightgrey; text-align: center; border-right: .4px solid white; color: darkblue; font-weight: 600;">{{ o.created_at|date:"d/m/Y H:i" }}</td>
+          <td style="background-color: lightgrey; text-align: center; border-right: .4px solid white; color: darkblue; font-weight: 600;">
+            {% if o.confirmed_at %}
+              <div class="text-primary">{{ o.confirmed_at|date:"d/m/Y H:i" }}</div>
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td style="background-color: lightgoldenrodyellow; text-align: center; border-right: .4px solid white; color: darkblue; font-weight: 600;">{{ o.confirmed_by.username|default:"-" }}</td>
+          <td style="background-color: lightgrey; text-align: center; border-right: .4px solid white; color: darkblue; font-weight: 600;">{{o.customer_name}}</td>
+          <td style="background-color: lightgrey; text-align: center; border-right: .4px solid white; color: darkblue; font-weight: 600;">{{o.customer_phone}}</td>
+          <td style="background-color: whitesmoke; text-align: center; border-right: .4px solid white; color: darkblue; font-weight: 600;">
+            {% if o.is_confirmed %}
+              <span class="badge bg-primary">Confirmée</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">En attente</span>
+            {% endif %}
+          </td>
+          <td style="background-color: whitesmoke; text-align: center; border-right: .4px solid white; color: darkblue; font-weight: 600;">
+            {% if o.is_validated %}
+              <span class="badge bg-success">Validée</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">En attente</span>
+            {% endif %}
+          </td>
+          <td style="background-color: whitesmoke; text-align: center; border-right: .4px solid white; color: darkblue; font-weight: 600;">
+            {% if o.is_delivered %}
+              <span class="badge bg-success">Livrée</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">En attente</span>
+            {% endif %}
+
+          </td>
+          <td style="background-color: whitesmoke; text-align: center; border-right: .4px solid white; color: darkblue; font-weight: 600;">
+            {% if o.is_canceled %}
+              <span class="badge bg-danger">Annulée</span>
+            {% else %}
+              <span class="badge bg-success">Active</span>
+            {% endif %}
+          </td>
+          <td style="background-color: lightgrey; text-align: center; border-right: .4px solid white; display: flex; flex-direction: column;color: darkblue; font-weight: 600;">
+            <a class="btn btn-sm btn-secondary" href="{% url 'order_detail' o.id %}" style="margin-bottom: 4px; margin-top: 4px;">
+              <i class="bi bi-eye"></i> Voir
+            </a>
+
+            {% if not o.is_canceled %}
+              {% if not o.is_confirmed %}
+                <a class="btn btn-sm btn-primary" href="{% url 'order_confirm' o.id %}" style="margin-bottom: 4px; margin-top: 4px;">
+                  <i class="bi bi-check-circle"></i> Confirmer
+                </a>
+              {% endif %}
+
+              {% if user.role == "MANAGER" or user.is_superuser %}
+                {% if not o.is_validated %}
+                  <a class="btn btn-sm btn-success" href="{% url 'order_validate' o.id %}"  style="margin-bottom: 4px; margin-top: 4px;">
+                    <i class="bi bi-shield-check"></i>Valider
+                  </a>
+                {% endif %}
+                {% if o.is_validated and not o.is_delivered %}
+                  <a class="btn btn-sm btn-success" href="{% url 'order_deliver' o.id %}">
+                    <i class="bi bi-truck"></i>Livrer
+                  </a>
+                {% endif %}
+              {% endif %}
+
+              <form method="post" action="{% url 'order_cancel' o.id %}" class="d-inline" style="margin-bottom: 4px; margin-top: 4px;" width="100%">
+                {% csrf_token %}
+                <input type="hidden" name="reason" value="Annulation">
+                <button class="btn btn-sm btn-danger" onclick="return confirm('Annuler cette commande ?')" style="width: 100%;">
+                  <i class="bi bi-x-circle"></i> Annuler
+                </button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="d-flex justify-content-center">
+      <ul class="pagination">
+        {% if orders.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ orders.previous_page_number }}">Précédent</a></li>
+        {% endif %}
+        <li class="page-item active"><span class="page-link">{{ orders.number }}/{{ orders.paginator.num_pages }}</span></li>
+        {% if orders.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ orders.next_page_number }}">Suivant</a></li>
+        {% endif %}
+      </ul>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

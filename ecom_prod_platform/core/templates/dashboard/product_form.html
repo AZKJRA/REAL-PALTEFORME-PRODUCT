@@ -1,0 +1,75 @@
+{% extends "base_dashboard.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-pencil-square me-2"></i>{{ title }}</h4>
+  <a class="btn btn-outline-dark" href="javascript:history.back()"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+  <div class="card-body p-4">
+    <form method="post" enctype="multipart/form-data" class="row g-3">
+      {% csrf_token %}
+      <div class="col-12 col-md-6">
+        <label class="form-label">Nom</label>
+        {{ form.name }}
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label">Prix (CFA)</label>
+        {{ form.price }}
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label">Stock</label>
+        {{ form.stock_qty }}
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label">Référence produit</label>
+        {{ form.pr_t }}
+      </div>
+
+      <div class="col-12">
+        <label class="form-label">Description</label>
+        {{ form.description }}
+      </div>
+
+      <div class="col-12 col-md-6">
+        <label class="form-label">Vendeur (option)</label>
+        {{ form.vendor }}
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label">Product_ID</label>
+        {{ form.product_identification }}
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="form-label">Prix d'achat vendeur (CFA)</label>
+        {{ form.buy_price }}
+      </div>
+
+      <div class="col-12">
+        <label class="form-label">Image principale</label>
+        {{ form.main_image }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">Image secondaire</label>
+        {{ form.secondary_images }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">Troisième image</label>
+        {{ form.third_images }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">Quatrième image</label>
+        {{ form.fourth_images }}
+      </div>
+      <div class="col-12">
+        <label class="form-label">Cinquième image</label>
+        {{ form.fith_images }}
+      </div>
+
+      <div class="col-12 d-flex gap-2">
+        <button class="btn btn-primary"><i class="bi bi-check2-circle me-1"></i>Enregistrer</button>
+        <a class="btn btn-light" href="{% url 'products_admin_list' %}">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

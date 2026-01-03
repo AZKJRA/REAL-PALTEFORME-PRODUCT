@@ -1,0 +1,90 @@
+{% extends "base_dashboard.html" %}
+{% load core_extras %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-cash-coin me-2"></i>Cashflow / Caisse</h4>
+  <a class="btn btn-outline-dark" href="javascript:history.back()"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body">
+        <div class="text-muted small">Caisse (Encaissement - Dépenses)</div>
+        <div class="display-6 fw-bold">{{ cash|cfa }}</div>
+        <hr>
+        <div class="d-flex justify-content-between">
+          <div class="text-muted">Total validées</div>
+          <div class="fw-bold text-success">{{ total_validated|cfa }}</div>
+        </div>
+        <div class="d-flex justify-content-between">
+          <div class="text-muted">Total dépenses</div>
+          <div class="fw-bold text-warning">{{ total_expenses|cfa }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body table-responsive">
+        <h6 class="fw-bold"><i class="bi bi-check2-square me-2"></i>Commandes validées</h6>
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 150px;">Produit</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 150px;">Date_cmd</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 150px;">Date_conf</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 150px;">Call_center</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 150px;">Client</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 180px;">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in validated_orders %}
+            <tr>
+              <td class="fw-semibold" style="text-align: center; border-right: .4px solid gray;">{{ o.product.name }}</td>
+              <td class="text-muted small" style="text-align: center; border-right: .4px solid gray;">{{ o.created_at|date:"d/m/Y H:i" }}</td>
+              <td class="text-muted small" style="text-align: center; border-right: .4px solid gray;">{{ o.confirmed_at|date:"d/m/Y H:i"|default:"-" }}</td>
+              <td style="text-align: center; border-right: .4px solid gray; background-color: whitesmoke; color: blue;">{{ o.confirmed_by.username|default:"-" }}</td>
+              <td class="text-muted small" style="text-align: center; border-right: .4px solid gray;">{{ o.customer_name }} • {{ o.customer_phone }}</td>
+              <td style="text-align: center; border-right: .4px solid gray;">{{ o.total_price|cfa }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-muted">Aucune commande validée.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <hr>
+        <h6 class="fw-bold"><i class="bi bi-wallet2 me-2"></i>Dépenses</h6>
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 230px;">Description</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 180px;">Réf</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 170px;">Manager</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 170px;">Date</th>
+              <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center; min-width: 180px;">Montant</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in expenses %}
+            <tr>
+              <td class="fw-semibold" style="text-align: center; border-right: .4px solid gray;">{{ e.description }}</td>
+              <td class="text-muted small" style="text-align: center; border-right: .4px solid gray;">{{ e.reference|default:"-" }}</td>
+              <td style="text-align: center; border-right: .4px solid gray; background-color: whitesmoke; color: blue;">{{ e.created_by.username|default:"-" }}</td>
+              <td class="text-muted small" style="text-align: center; border-right: .4px solid gray;">{{ e.spent_at|date:"d/m/Y H:i" }}</td>
+              <td style="text-align: center; border-right: .4px solid gray; color: orange; font-weight: 800;">{{ e.amount|cfa }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-muted">Aucune dépense.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

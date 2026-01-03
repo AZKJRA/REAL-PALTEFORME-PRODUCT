@@ -1,0 +1,77 @@
+{% extends "base_dashboard.html" %}
+{% load core_extras %}
+{% block content %}
+<a class="btn btn-outline-dark mb-3" href="javascript:history.back()"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+
+<div class="card border-0 shadow-sm rounded-4">
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+      <div>
+        <h5 class="fw-bold mb-1">Commande #{{ order.id }}</h5>
+        <div class="text-muted small">Statut: <b>{{ order.status_label }}</b> • Créée: {{ order.created_at|date:"d/m/Y H:i" }}</div>
+      </div>
+      <div class="d-flex gap-2">
+        {% if not order.is_canceled and not order.is_confirmed %}
+          <a class="btn btn-primary" href="{% url 'order_confirm' order.id %}"><i class="bi bi-check-circle me-1"></i>Confirmer</a>
+        {% endif %}
+        {% if user.role == "MANAGER" or user.is_superuser and not order.is_canceled and not order.is_validated %}
+          <a class="btn btn-success" href="{% url 'order_validate' order.id %}"><i class="bi bi-shield-check me-1"></i>Valider</a>
+        {% endif %}
+        {% if user.role == "MANAGER" or user.is_superuser and order.is_validated and not order.is_delivered and not order.is_canceled %}
+          <a class="btn btn-success" href="{% url 'order_deliver' order.id %}"><i class="bi bi-truck me-1"></i>Livrer</a>
+        {% endif %}
+        {% if not order.is_canceled %}
+          <form method="post" action="{% url 'order_cancel' order.id %}">
+            {% csrf_token %}
+            <input class="form-control form-control-sm mb-1" name="reason" placeholder="Raison (option)">
+            <button class="btn btn-danger w-100"><i class="bi bi-x-circle me-1"></i>Annuler</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="row g-3">
+      <div class="col-12 col-lg-6">
+        <div class="p-3 rounded-4 bg-white border">
+          <h6 class="fw-bold"><i class="bi bi-box-seam me-2"></i>Produit</h6>
+          <div class="d-flex gap-2 align-items-center">
+            {% if order.product.main_image %}
+              <img src="{{ order.product.main_image.url }}" class="rounded-3 border" style="width:90px;height:70px;object-fit:cover;">
+            {% endif %}
+            <div>
+              <div class="fw-semibold">{{ order.product.name }}</div>
+              <div class="small text-muted">ID Produit: {{ order.product.id }}</div>
+              <div class="small text-muted">Qté: <b>{{ order.qty }}</b> • PU: <b>{{ order.unit_price|cfa }}</b></div>
+              <div class="fw-bold text-success">Total: {{ order.total_price|cfa }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <div class="p-3 rounded-4 bg-white border">
+          <h6 class="fw-bold"><i class="bi bi-person-lines-fill me-2"></i>Client</h6>
+          <div class="fw-semibold">{{ order.customer_name }}</div>
+          <div class="text-muted"><i class="bi bi-telephone me-1"></i>{{ order.customer_phone }}</div>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="p-3 rounded-4 bg-white border">
+          <h6 class="fw-bold"><i class="bi bi-diagram-3 me-2"></i>Historique</h6>
+          <ul class="mb-0">
+            <li>Commande: {{ order.created_at|date:"d/m/Y H:i" }}</li>
+            {% if order.confirmed_at %}<li class="text-primary">Confirmée: {{ order.confirmed_at|date:"d/m/Y H:i" }} par {{ order.confirmed_by.username|default:"-" }}</li>{% endif %}
+            {% if order.validated_at %}<li class="text-success">Validée: {{ order.validated_at|date:"d/m/Y H:i" }} par {{ order.validated_by.username|default:"-" }}</li>{% endif %}
+            {% if order.delivered_at %}<li class="text-success">Livrée: {{ order.delivered_at|date:"d/m/Y H:i" }}</li>{% endif %}
+            {% if order.is_canceled %}<li class="text-danger">Annulée: {{ order.canceled_at|date:"d/m/Y H:i" }} ({{ order.cancel_reason }})</li>{% endif %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

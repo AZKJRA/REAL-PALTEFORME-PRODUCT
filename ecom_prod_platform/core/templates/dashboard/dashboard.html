@@ -1,0 +1,93 @@
+{% extends "base_dashboard.html" %}
+{% load core_extras %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-speedometer2 me-2"></i>Tableau de bord</h4>
+  <a class="btn btn-outline-dark" href="javascript:history.back()"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="kpi-card border-0 shadow-sm rounded-4">
+      <div class="kpi-icon bg-primary"><i class="bi bi-receipt"></i></div>
+      <div>
+        <div class="text-muted small">Total commandes</div>
+        <div class="fs-4 fw-bold">{{ GC_total_orders }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="kpi-card border-0 shadow-sm rounded-4">
+      <div class="kpi-icon bg-success"><i class="bi bi-shield-check"></i></div>
+      <div>
+        <div class="text-muted small">Validées</div>
+        <div class="fs-4 fw-bold">{{ GC_validated }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="kpi-card border-0 shadow-sm rounded-4">
+      <div class="kpi-icon bg-warning text-dark"><i class="bi bi-wallet2"></i></div>
+      <div>
+        <div class="text-muted small">Charges (dépenses)</div>
+        <div class="fs-5 fw-bold">{{ GC_total_expenses|cfa }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="kpi-card border-0 shadow-sm rounded-4">
+      <div class="kpi-icon bg-dark"><i class="bi bi-cash-coin"></i></div>
+      <div>
+        <div class="text-muted small">Cashflow</div>
+        <div class="fs-5 fw-bold">{{ GC_cashflow|cfa }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12 col-lg-7">
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body">
+        <h6 class="fw-bold mb-3"><i class="bi bi-stars me-2"></i>Top produits (validés)</h6>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Produit</th>
+                <th style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Commandes</th>
+                <th class="text-end" style="border-right: .4px solid white; background-color: midnightblue; color: white; font-weight: bold; text-align: center;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in top_products %}
+              <tr>
+                <td class="fw-semibold" style="text-align: center; border-right: .4px solid gray;">{{ row.product__name }}</td>
+                <td style="text-align: center; border-right: .4px solid gray;"><span class="badge bg-secondary">{{ row.count }}</span></td>
+                <td class="text-end fw-bold text-success" style="text-align: center; border-right: .4px solid gray;">{{ row.total|cfa }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3" class="text-muted">Aucune donnée.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-body">
+        <h6 class="fw-bold mb-3"><i class="bi bi-lightning-charge me-2"></i>Raccourcis</h6>
+        <div class="d-grid gap-2">
+          <a class="btn btn-primary" href="{% url 'orders_all' %}"><i class="bi bi-receipt-cutoff me-2"></i>Voir toutes commandes</a>
+          <a class="btn btn-success" href="{% url 'cashflow' %}"><i class="bi bi-cash-coin me-2"></i>Cashflow</a>
+          <a class="btn btn-warning" href="{% url 'expenses_list' %}"><i class="bi bi-wallet2 me-2"></i>Dépenses</a>
+          <a class="btn btn-info" href="{% url 'shipments_list' %}"><i class="bi bi-box2-heart me-2"></i>Expéditions</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

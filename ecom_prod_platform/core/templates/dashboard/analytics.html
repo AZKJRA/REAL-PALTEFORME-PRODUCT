@@ -1,0 +1,59 @@
+{% extends "base_dashboard.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-bar-chart-line-fill me-2"></i>Analytics</h4>
+  <div class="d-flex gap-2">
+    <form method="get" class="d-flex gap-2">
+      <input class="form-control form-control-sm" name="year" value="{{ year }}" style="max-width:110px;">
+      <button class="btn btn-sm btn-dark"><i class="bi bi-filter"></i></button>
+    </form>
+    <a class="btn btn-outline-dark" href="javascript:history.back()"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+  <div class="card-body">
+    <canvas id="chartOrders" height="110"></canvas>
+  </div>
+</div>
+
+<script>
+  const data = {{ chart|safe }};
+  const ctx = document.getElementById('chartOrders');
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.labels,
+      datasets: [
+        { label: 'Commandes', data: data.orders },
+        { label: 'Validées', data: data.validated },
+        { label: 'Annulées', data: data.canceled },
+        { label: 'En attente', data: data.pending },
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+
+  // deuxième graphique cash-in / dépenses
+  const wrap = document.createElement("div");
+  wrap.className = "card border-0 shadow-sm rounded-4 mt-3";
+  wrap.innerHTML = `<div class="card-body"><canvas id="chartMoney" height="110"></canvas></div>`;
+  ctx.parentElement.parentElement.after(wrap);
+
+  new Chart(document.getElementById('chartMoney'), {
+    type: 'line',
+    data: {
+      labels: data.labels,
+      datasets: [
+        { label: 'Encaissement (validées)', data: data.cashin },
+        { label: 'Dépenses', data: data.expenses },
+      ]
+    },
+    options: { responsive:true, plugins:{ legend:{ position:'bottom' } } }
+  });
+</script>
+{% endblock %}

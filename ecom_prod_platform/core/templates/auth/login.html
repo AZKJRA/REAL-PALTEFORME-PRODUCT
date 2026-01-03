@@ -1,0 +1,35 @@
+{% extends "base_public.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-6 col-lg-5">
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+      <div class="p-4 text-white" style="background:linear-gradient(135deg,#081a3a,#0b2a66);">
+        <h4 class="mb-1 fw-bold"><i class="bi bi-shield-lock-fill me-2"></i>Connexion Admin</h4>
+        <div class="opacity-75">Managers • Call-center • Vendeurs • Livreurs</div>
+      </div>
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label">Utilisateur</label>
+            {{ form.username }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Mot de passe</label>
+            {{ form.password }}
+          </div>
+          {% if form.errors %}
+            <div class="alert alert-danger">Identifiants invalides.</div>
+          {% endif %}
+          <button class="btn btn-primary w-100 py-2 fw-bold">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+          </button>
+        </form>
+      </div>
+      <div class="px-4 pb-4 small text-muted">
+        <i class="bi bi-info-circle me-1"></i> Utilise le compte superuser (Manager) créé par <code>createsuperuser</code>.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

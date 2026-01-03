@@ -1,0 +1,88 @@
+{% extends "base_public.html" %}
+{% load core_extras %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-grid-3x3-gap me-2"></i>Produits disponibles</h4>
+  <form class="d-flex gap-2" method="get">
+    <input class="form-control" name="q" placeholder="Rechercher produit / ID..." value="{{ q }}">
+    <button class="btn btn-dark"><i class="bi bi-search"></i></button>
+  </form>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 mb-3">
+  <div class="card-body">
+    <form class="row g-2" method="get">
+      <input type="hidden" name="q" value="{{ q }}">
+      <div class="col-6 col-md-3">
+        <label class="small text-muted">Prix min</label>
+        <input class="form-control" name="min_price" value="{{ request.GET.min_price }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="small text-muted">Prix max</label>
+        <input class="form-control" name="max_price" value="{{ request.GET.max_price }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="small text-muted">Date début</label>
+        <input type="date" class="form-control" name="date_from" value="{{ request.GET.date_from }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="small text-muted">Date fin</label>
+        <input type="date" class="form-control" name="date_to" value="{{ request.GET.date_to }}">
+      </div>
+      <div class="col-12 d-flex gap-2 mt-2">
+        <button class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filtrer</button>
+        <a class="btn btn-light" href="{% url 'product_list' %}"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for p in products %}
+  <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+    <a href="{% url 'product_detail' p.id %}" class="text-decoration-none">
+      <div class="card product-card border-0 shadow-sm rounded-4 h-100">
+        <div class="product-img">
+          {% if p.main_image %}
+            <img src="{{ p.main_image.url }}" alt="{{ p.name }}">
+          {% else %}
+            <div class="placeholder-img"><i class="bi bi-image"></i></div>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div class="fw-bold text-dark">{{ p.name }}</div>
+            <span class="badge bg-secondary">ID {{ p.id }}</span>
+          </div>
+          <div class="mt-2 d-flex justify-content-between">
+            <div class="text-primary fw-bold">{{ p.price|cfa }}</div>
+            <div class="small text-muted"><i class="bi bi-box-seam me-1"></i>Stock: {{ p.stock_qty }}</div>
+          </div>
+        </div>
+        <div class="card-footer bg-white border-0 pb-3">
+          <div class="btn btn-success w-100 rounded-3">
+            <i class="bi bi-cart-check me-2"></i>Voir & Commander
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+  {% empty %}
+    <div class="col-12"><div class="alert alert-warning">Aucun produit trouvé.</div></div>
+  {% endfor %}
+</div>
+
+<div class="mt-4 d-flex justify-content-center">
+  <nav>
+    <ul class="pagination">
+      {% if products.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}">Précédent</a></li>
+      {% endif %}
+      <li class="page-item active"><span class="page-link">{{ products.number }} / {{ products.paginator.num_pages }}</span></li>
+      {% if products.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}">Suivant</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+</div>
+{% endblock %}
